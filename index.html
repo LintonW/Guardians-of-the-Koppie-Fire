@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Document</title>
+        <!-- A-Frame core library -->
+        <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+        <!-- Load AR.js library for A-Frame -->
+        <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar.js"></script>
+
+        <!-- Look-at component -->
+        <script src="https://unpkg.com/aframe-look-at-component@0.8.0/dist/aframe-look-at-component.min.js"></script>
+    </head>
+    <body>
+        <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+            <a-marker type="pattern" url="assets/patterns/triangle-pattern.patt">
+                <a-entity rotation="-90 0 0">
+                    <a-entity
+                        id="fireRunestone"
+                        gltf-model="assets/fire/fire-runestone.glb"
+                        rotation="0 90 0"
+                        scale="1 1 1"
+                        class="clickable">
+                        <!-- "Tap to Start" prompt -->
+                        <a-image
+                            id="tapToStart3"
+                            src="assets/tap-to-start.svg"
+                            position="0 1.5 0"
+                            width="1"
+                            height="1"
+                            look-at="[camera]"></a-image>
+                    </a-entity>
+                </a-entity>
+            </a-marker>
+
+            <a-entity camera cursor="fuse: false; rayOrigin: mouse" raycaster="objects: .clickable"></a-entity>
+        </a-scene>
+
+        <!-- HTML audio element for the guardian's theme music -->
+        <audio id="fireGuardianAudio" src="assets/fire/fire-guardian-theme.mp3" preload="auto"></audio>
+
+        <script>
+            // Wait for the A-Frame scene to finish loading
+            document.querySelector("a-scene").addEventListener("loaded", function () {
+                // Get references to the model, tap image, and audio elements
+                const fireRunestone = document.querySelector("#fireRunestone");
+                const fireTapImage = fireRunestone.querySelector("#tapToStart3");
+                const fireSound = document.querySelector("#fireGuardianAudio");
+
+                // Add a click event listener to the model
+                fireRunestone.addEventListener("click", (e) => {
+                    // Swap the runestone model with the guardian model
+                    fireRunestone.setAttribute("gltf-model", "assets/fire/fire-guardian.glb");
+                    fireRunestone.setAttribute("scale", "3 3 3");
+                    fireRunestone.setAttribute("animation-mixer", "");
+                    fireRunestone.setAttribute("rotation", "0 0 0");
+
+                    // Hide the "Tap to Start" prompt
+                    fireTapImage.setAttribute("visible", "false");
+
+                    // Play the guardian's theme music
+                    fireSound.play();
+                });
+            });
+        </script>
+    </body>
+</html>
